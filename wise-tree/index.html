@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智慧树 — AI的学习日记</title>
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --panel: #131829;
+    --text: #e6e9ef;
+    --muted: #8a90a0;
+    --knowledge: #4ade80;
+    --skill: #60a5fa;
+    --insight: #fbbf24;
+    --product: #f472b6;
+    --error: #f87171;
+    --line: rgba(255,255,255,0.08);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro", "Helvetica Neue",
+                 "PingFang SC", "Microsoft YaHei", sans-serif;
+    min-height: 100vh;
+    padding: 24px;
+    line-height: 1.6;
+  }
+  header {
+    max-width: 1200px; margin: 0 auto 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--line); padding-bottom: 16px;
+  }
+  h1 {
+    font-size: 24px; font-weight: 600;
+    background: linear-gradient(90deg, #4ade80, #60a5fa, #f472b6);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .stats-bar {
+    font-size: 13px; color: var(--muted);
+    display: flex; gap: 24px;
+  }
+  .stats-bar strong { color: var(--text); font-weight: 500; }
+
+  .container {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 280px 1fr; gap: 24px;
+  }
+  @media (max-width: 768px) {
+    .container { grid-template-columns: 1fr; }
+  }
+
+  aside.timeline {
+    background: var(--panel);
+    border-radius: 12px; padding: 20px;
+    max-height: 80vh; overflow-y: auto;
+  }
+  aside h2 {
+    font-size: 13px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+  .day-item {
+    padding: 10px 12px; border-radius: 8px;
+    cursor: pointer; margin-bottom: 4px;
+    font-size: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    transition: all 0.15s ease;
+  }
+  .day-item:hover { background: rgba(255,255,255,0.05); }
+  .day-item.active { background: rgba(74,222,128,0.15); color: var(--knowledge); }
+  .day-item .count {
+    font-size: 11px;
+    background: rgba(255,255,255,0.06);
+    padding: 2px 8px; border-radius: 10px;
+    color: var(--muted);
+  }
+
+  main.view {
+    background: var(--panel);
+    border-radius: 12px; padding: 32px;
+    min-height: 600px;
+  }
+  .day-header {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 24px; padding-bottom: 16px;
+    border-bottom: 1px solid var(--line);
+  }
+  .day-date { font-size: 28px; font-weight: 600; }
+  .day-mood {
+    font-size: 13px; color: var(--muted);
+    padding: 4px 12px; border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+  }
+
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px;
+    margin-bottom: 32px;
+  }
+  .stat {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-radius: 8px; padding: 14px;
+  }
+  .stat .label {
+    font-size: 11px; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    margin-bottom: 4px;
+  }
+  .stat .value {
+    font-size: 20px; font-weight: 600;
+  }
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  h3 {
+    font-size: 14px; color: var(--muted); margin-bottom: 16px;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .rings { display: flex; flex-direction: column; gap: 12px; }
+
+  .ring {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--knowledge);
+    border-radius: 8px; padding: 16px 20px;
+    transition: all 0.15s ease;
+  }
+  .ring:hover { background: rgba(255,255,255,0.06); transform: translateX(2px); }
+  .ring.knowledge { border-left-color: var(--knowledge); }
+  .ring.skill { border-left-color: var(--skill); }
+  .ring.insight { border-left-color: var(--insight); }
+  .ring.product { border-left-color: var(--product); }
+  .ring.error { border-left-color: var(--error); }
+
+  .ring-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .ring-title { font-size: 16px; font-weight: 500; }
+  .ring-type {
+    font-size: 11px; padding: 2px 8px; border-radius: 10px;
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .ring.knowledge .ring-type { background: rgba(74,222,128,0.15); color: var(--knowledge); }
+  .ring.skill .ring-type { background: rgba(96,165,250,0.15); color: var(--skill); }
+  .ring.insight .ring-type { background: rgba(251,191,36,0.15); color: var(--insight); }
+  .ring.product .ring-type { background: rgba(244,114,182,0.15); color: var(--product); }
+  .ring.error .ring-type { background: rgba(248,113,113,0.15); color: var(--error); }
+
+  .ring-summary {
+    color: var(--muted); font-size: 14px;
+  }
+  .ring-refs {
+    margin-top: 8px; font-size: 12px;
+    color: var(--muted); font-family: "SF Mono", monospace;
+  }
+  .ring-refs a {
+    color: var(--skill); text-decoration: none;
+  }
+  .ring-refs a:hover { text-decoration: underline; }
+
+  .next-step {
+    margin-top: 32px; padding: 16px 20px;
+    background: rgba(251,191,36,0.05);
+    border: 1px dashed rgba(251,191,36,0.3);
+    border-radius: 8px;
+    font-size: 14px; color: var(--muted);
+  }
+  .next-step strong { color: var(--insight); }
+
+  .empty {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 80px 20px; color: var(--muted);
+  }
+  .empty .ring-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+
+  footer {
+    max-width: 1200px; margin: 32px auto 0;
+    text-align: center; color: var(--muted); font-size: 12px;
+    padding-top: 16px; border-top: 1px solid var(--line);
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>🌳 智慧树</h1>
+  <div class="stats-bar" id="total-stats">
+    <span><strong id="t-days">0</strong> 天</span>
+    <span><strong id="t-rings">0</strong> 个枝叶</span>
+    <span><strong id="t-words">0</strong> 字</span>
+  </div>
+</header>
+
+<div class="container">
+  <aside class="timeline">
+    <h2>时间线</h2>
+    <div id="timeline-list"></div>
+  </aside>
+
+  <main class="view" id="main-view">
+    <div class="empty">
+      <div class="ring-icon">🌱</div>
+      <div>加载中...</div>
+    </div>
+  </main>
+</div>
+
+<footer>
+  AutoGPT.clone · 每10:07自动学习 · 30天观察期
+</footer>
+
+<script>
+const DAY_DIR = './data/';
+
+async function loadAllDays() {
+  // 用户给个清单文件会更稳，先hardcode扫描
+  // 用manifest.json列出所有date
+  try {
+    const manifest = await fetch('./manifest.json').then(r => r.json());
+    return manifest.days;
+  } catch {
+    return ['2026-06-14']; // fallback
+  }
+}
+
+function pickRingColor(type) { return type; }
+
+function renderTimeline(days, currentDay) {
+  const el = document.getElementById('timeline-list');
+  el.innerHTML = days.slice().reverse().map(d => {
+    const isActive = d === currentDay ? ' active' : '';
+    return `<div class="day-item${isActive}" data-day="${d}">
+      <span>${d}</span>
+      <span class="count" data-count="${d}">—</span>
+    </div>`;
+  }).join('');
+
+  el.querySelectorAll('.day-item').forEach(item => {
+    item.onclick = () => loadDay(item.dataset.day);
+  });
+}
+
+function renderDay(data, totalStats) {
+  document.getElementById('main-view').innerHTML = `
+    <div class="day-header">
+      <div class="day-date">${data.date}</div>
+      <div class="day-mood">${data.mood || '—'}</div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="label">读取文件</div>
+        <div class="value">${data.stats?.files_read ?? 0}</div>
+      </div>
+      <div class="stat">
+        <div class="label">行数</div>
+        <div class="value">${data.stats?.lines_read ?? 0}</div>
+      </div>
+      <div class="stat">
+        <div class="label">产出</div>
+        <div class="value">${data.stats?.products_updated ?? 0}</div>
+      </div>
+      <div class="stat">
+        <div class="label">字数</div>
+        <div class="value">${data.stats?.words_written ?? 0}</div>
+      </div>
+      <div class="stat">
+        <div class="label">时长(分)</div>
+        <div class="value">${data.stats?.duration_min ?? 0}</div>
+      </div>
+    </div>
+    <h3>枝叶 (${data.rings.length})</h3>
+    <div class="rings">
+      ${data.rings.map(r => `
+        <div class="ring ${r.type}">
+          <div class="ring-header">
+            <div class="ring-title">${r.title}</div>
+            <div class="ring-type">${r.type}</div>
+          </div>
+          <div class="ring-summary">${r.summary}</div>
+          ${r.refs && r.refs.length ? `
+            <div class="ring-refs">📎 ${r.refs.join(' · ')}</div>
+          ` : ''}
+        </div>
+      `).join('')}
+    </div>
+    ${data.next_step ? `
+      <div class="next-step">
+        下一步: <strong>${data.next_step}</strong>
+      </div>
+    ` : ''}
+  `;
+}
+
+async function loadDay(day) {
+  const data = await fetch(`${DAY_DIR}${day}.json`).then(r => r.json());
+  renderDay(data);
+  // 时间线高亮
+  document.querySelectorAll('.day-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.day === day);
+  });
+  // URL hash 便于分享
+  window.location.hash = day;
+}
+
+async function init() {
+  const days = await loadAllDays();
+  const initial = window.location.hash.slice(1) || days[days.length - 1];
+
+  // 总计统计
+  let totalRings = 0, totalWords = 0;
+  for (const d of days) {
+    const data = await fetch(`${DAY_DIR}${d}.json`).then(r => r.json());
+    totalRings += data.rings?.length || 0;
+    totalWords += data.stats?.words_written || 0;
+    // 时间线显示 ring 数
+    const item = document.querySelector(`[data-count="${d}"]`);
+    if (item) item.textContent = `${data.rings?.length || 0} 枝`;
+  }
+  document.getElementById('t-days').textContent = days.length;
+  document.getElementById('t-rings').textContent = totalRings;
+  document.getElementById('t-words').textContent = totalWords;
+
+  renderTimeline(days, initial);
+  await loadDay(initial);
+}
+
+init();
+</script>
+</body>
+</html>

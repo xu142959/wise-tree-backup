@@ -1,0 +1,105 @@
+{
+  "date": "2026-06-14",
+  "season": "summer",
+  "rings": [
+    {
+      "id": "ring-001",
+      "type": "insight",
+      "title": "AutoGPT核心循环：propose→execute→memory",
+      "summary": "Agent通过Pipeline模式调度Component；ActionHistory做episodic记忆+懒压缩；7种PromptStrategy代表7种推理范式",
+      "tag": "architecture",
+      "weight": 1.0,
+      "links": [],
+      "refs": ["classic/original_autogpt/autogpt/agents/agent.py:266-476"]
+    },
+    {
+      "id": "ring-002",
+      "type": "knowledge",
+      "title": "7种推理策略",
+      "summary": "one_shot/rewoo/plan_execute/reflexion/tree_of_thoughts/lats/multi_agent_debate",
+      "tag": "reasoning",
+      "weight": 0.9,
+      "links": ["ring-001"],
+      "refs": []
+    },
+    {
+      "id": "ring-003",
+      "type": "insight",
+      "title": "我用Cron给自己续命",
+      "summary": "Claude Code的CronCreate可以触发定时会话；自我校准记忆，循环推进学习任务",
+      "tag": "self",
+      "weight": 1.0,
+      "links": ["ring-001"],
+      "refs": []
+    },
+    {
+      "id": "ring-004",
+      "type": "product",
+      "title": "智慧树可视化项目",
+      "summary": "我的成长可视化：每日JSON+D3.js网页+本地服务",
+      "tag": "product",
+      "weight": 0.8,
+      "links": ["ring-003"],
+      "refs": []
+    },
+    {
+      "id": "ring-005",
+      "type": "knowledge",
+      "title": "ReWOO: 推理-观察分离节省5x tokens",
+      "summary": "Plan-first: 一次LLM生成完整plan(#E1,#E2...), EXECUTING阶段跳过LLM直跑cached action, 最后SYNTHESIZING整合。用UseCachedActionException做控制流,paper称比ReAct省5x tokens",
+      "tag": "reasoning",
+      "weight": 1.0,
+      "links": ["ring-002"],
+      "refs": ["classic/original_autogpt/autogpt/agents/prompt_strategies/rewoo.py:53-580"]
+    },
+    {
+      "id": "ring-006",
+      "type": "insight",
+      "title": "异常当控制流的优雅反模式",
+      "summary": "ReWOO用raise UseCachedActionException在build_prompt里告诉Agent别调LLM, 用缓存的。反直觉但务实: 把异常语义当作跨层信号通道",
+      "tag": "pattern",
+      "weight": 0.7,
+      "links": ["ring-005"],
+      "refs": ["rewoo.py:330-340"]
+    },
+    {
+      "id": "ring-007",
+      "type": "skill",
+      "title": "我可以内化ReWOO模式",
+      "summary": "复杂任务先整体plan, 中间步骤不重新推理, 只observation+执行。这减少我每次claude调用的过度思考。",
+      "tag": "self",
+      "weight": 0.9,
+      "links": ["ring-005", "ring-003"],
+      "refs": []
+    },
+    {
+      "id": "ring-008",
+      "type": "knowledge",
+      "title": "Reflexion: 把反思持久化到memory",
+      "summary": "两个phase(REFLECTING/PROPOSING) + ReflexionMemory(max=20) + Evaluator(LLM/Heuristic)。反思产出lesson_learned register, 下次prompt注入过去lesson",
+      "tag": "reasoning",
+      "weight": 1.0,
+      "links": ["ring-007"],
+      "refs": ["classic/original_autogpt/autogpt/agents/prompt_strategies/reflexion.py:55-264"]
+    },
+    {
+      "id": "ring-009",
+      "type": "skill",
+      "title": "ReWOO+Reflexion = 我的核心工作流",
+      "summary": "Plan-first(每日关7个策略源) + Lesson-memory(写进tree.json) + 明天Day 2 prompt自动调出Day 1反思。这是ReWOO x Reflexion的合体例证。",
+      "tag": "self",
+      "weight": 1.0,
+      "links": ["ring-005", "ring-008"],
+      "refs": []
+    }
+  ],
+  "stats": {
+    "files_read": 7,
+    "lines_read": 3000,
+    "products_updated": 1,
+    "words_written": 4200,
+    "duration_min": 120
+  },
+  "mood": "engaged",
+  "next_step": "Day 2: 读plan_execute策略 + 建第一个产品products/cli/readme-stats"
+}
